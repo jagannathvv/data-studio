@@ -1,0 +1,75 @@
+{
+  "version": "0.1.0",
+  "name": "claims_pipeline",
+  "description": "M0 minimal slice: Postgres claims -> bronze -> dim_claims model with DQ",
+  "source": {
+    "adapter": "postgres",
+    "connection_ref": "POSTGRES_DSN",
+    "schema_name": "public",
+    "table": "claims",
+    "load_mode": "full",
+    "primary_key": ["claim_id"],
+    "watermark_column": null
+  },
+  "bronze": {
+    "table": "raw_claims",
+    "schema_evolution": "additive",
+    "partition_by": []
+  },
+  "models": [
+    {
+      "name": "dim_claims",
+      "description": "Cleaned claims fact table excluding invalid status records",
+      "sql": "SELECT claim_id, member_id, claim_amount, claim_status FROM raw_claims WHERE claim_status IN ('SUBMITTED', 'APPROVED', 'DENIED', 'PENDING')",
+      "fields": [
+        {"name": "claim_id",     "data_type": "integer", "nullable": false, "classification": "INTERNAL"},
+        {"name": "member_id",    "data_type": "integer", "nullable": true,  "classification": "INTERNAL"},
+        {"name": "claim_amount", "data_type": "numeric", "nullable": true,  "classification": "CUI"},
+        {"name": "claim_status", "data_type": "varchar", "nullable": false, "classification": "INTERNAL"}
+      ],
+      "depends_on": ["raw_claims"]
+    }
+  ],
+  "dq_rules": [
+    {
+      "name": "claim_id_not_null",
+      "model": "dim_claims",
+      "field": "claim_id",
+      "check": "not_null",
+      "params": {},
+      "severity": "fail"
+    },
+    {
+      "name": "claim_id_unique",
+      "model": "dim_claims",
+      "field": "claim_id",
+      "check": "unique",
+      "params": {},
+      "severity": "fail"
+    },
+    {
+      "name": "claim_row_count",
+      "model": "raw_claims",
+      "field": null,
+      "check": "row_count_gt",
+      "params": {"value": 0},
+      "severity": "fail"
+    },
+    {
+      "name": "claim_amount_positive",
+      "model": "dim_claims",
+      "field": "claim_amount",
+      "check": "min_value",
+      "params": {"value": 0},
+      "severity": "warn"
+    },
+    {
+      "name": "claim_status_values",
+      "model": "dim_claims",
+      "field": "claim_status",
+      "check": "accepted_values",
+      "params": {"values": ["SUBMITTED", "APPROVED", "DENIED", "PENDING"]},
+      "severity": "quarantine"
+    }
+  ]
+}

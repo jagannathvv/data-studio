@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "SessionStart": [
+      { "command": ".claude/hooks/session_start.sh" }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash", "command": ".claude/hooks/guard_prod_and_secrets.sh" }
+    ],
+    "PostToolUse": [
+      { "matcher": "Bash|Edit|Write", "command": ".claude/hooks/audit_and_test.sh" }
+    ],
+    "Stop": [
+      { "command": ".claude/hooks/require_green_and_review.sh" }
+    ],
+    "SubagentStop": [
+      { "command": ".claude/hooks/capture_subagent.sh" }
+    ]
+  }
+}
