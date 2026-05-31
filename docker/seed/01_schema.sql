@@ -25,8 +25,8 @@ CREATE TABLE IF NOT EXISTS members (
 
 CREATE TABLE IF NOT EXISTS claims (
     claim_id        SERIAL PRIMARY KEY,
-    member_id       INTEGER REFERENCES members(member_id),
-    provider_id     INTEGER REFERENCES providers(provider_id),
+    member_id       INTEGER,   -- no FK: legacy source has orphan records (caught by DQ referential_integrity rule)
+    provider_id     INTEGER,   -- no FK: same reason
     service_date    DATE NOT NULL,
     procedure_code  VARCHAR(10),          -- ICD/CPT (CUI)
     diagnosis_code  VARCHAR(10),          -- ICD (PHI)

@@ -23,3 +23,6 @@ audit.log
 
 .DS_Store
 Thumbs.db
+
+# Snowflake key-pair auth — private key must never be committed
+.snowflake/

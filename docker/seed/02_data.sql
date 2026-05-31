@@ -48,5 +48,5 @@ VALUES
   -- Invalid claim_status (should trigger accepted_values DQ rule)
   (3, 2, '2024-09-15', '71046', 'J18.9',  600.00, NULL,   'INVALID_STATUS','2024-09-16',NULL,     NULL),
 
-  -- NULL service_date (would violate NOT NULL if enforced at DB layer — caught by DQ)
-  (1, 1, NULL,         '99213', 'Z00.00', 150.00, NULL,   'SUBMITTED','2024-09-20', NULL,         NULL);
+  -- NULL procedure_code (nullable column — caught by a DQ warn rule in the bronze layer)
+  (1, 1, '2024-09-20', NULL,    'Z00.00', 150.00, NULL,   'SUBMITTED','2024-09-20', NULL,         NULL);
