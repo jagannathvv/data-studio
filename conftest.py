@@ -12,6 +12,7 @@ _paths = [
     "packages/adapters/src",
     "packages/adapters/adapter-postgres/src",
     "packages/control-plane/src",
+    "packages/runtime/src",
 ]
 for p in _paths:
     full = os.path.join(ROOT, p)

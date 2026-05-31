@@ -5,11 +5,16 @@ members = [
   "packages/compilers/compiler-duckdb",
   "packages/compilers/compiler-snowflake",
   "packages/control-plane",
+  "packages/runtime",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["packages", "evals"]
 addopts = "--import-mode=importlib -v --tb=short"
+markers = [
+  "integration: requires live Docker Postgres on port 5433",
+  "snowflake: requires live Snowflake credentials in .env",
+]
 
 [tool.ruff]
 line-length = 100
