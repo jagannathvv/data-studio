@@ -6,6 +6,8 @@ requires-python = ">=3.11"
 dependencies = [
   "data-studio-spec",
   "data-studio-compiler-duckdb",
+  "fastapi>=0.110",
+  "uvicorn[standard]>=0.27",
 ]
 
 [project.optional-dependencies]
